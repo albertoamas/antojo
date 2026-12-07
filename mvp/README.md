@@ -14,7 +14,7 @@ Documentación del proyecto: [`../docs/`](../docs/README.md). Arquitectura: [Fas
 En Supabase: **SQL Editor → New query**, pegar y ejecutar con **Run**, en este orden:
 
 1. `supabase/01_esquema.sql`: tablas, seguridad, ranking, fotos y tiempo real.
-2. `supabase/02_datos_demo.sql`: los 3 locales reales de la demo (Hamburgos, LA 70 y Fripap's) con sus menús, una foto referencial por local, la cuenta de cada dueño, algunas reseñas y estadísticas. **Antes de ejecutarlo, escribir la contraseña de las cuentas** en la línea `set_config('antojo.clave', ...)`.
+2. `supabase/02_datos_demo.sql`: los 3 locales reales de la demo (Hamburgos, LA 70 y Fripap's) con sus menús, una foto referencial por local, la cuenta de cada dueño, algunas reseñas y estadísticas. **Antes de ejecutarlo, escribir la contraseña de las cuentas** en la línea `clave text := '...'` (al inicio del script).
 
 `02_datos_demo.sql` también sirve para **reiniciar la demo**: borra todos los locales, platos, reseñas y estadísticas (no las cuentas de las personas) y vuelve a cargar los 3 locales. Si algo falla, no se borra nada.
 

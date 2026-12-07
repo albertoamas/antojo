@@ -11,23 +11,28 @@
 -- Se puede ejecutar más de una vez: siempre deja el mismo resultado.
 --
 -- ANTES DE EJECUTAR, escribir la contraseña de las cuentas en la línea
--- set_config('antojo.clave', ...) de abajo: no se guarda en el repositorio.
+-- clave text := '...' de abajo. No subirla al repositorio.
 -- Las direcciones y horarios son aproximados: cada dueño los corrige en
 -- Panel → Datos del local (con el mapa).
 -- =====================================================================
 
--- Todo o nada: si algo falla, no se borra ni se cambia nada
-begin;
-
--- ← Completar antes de ejecutar (mínimo 6 caracteres). Es la contraseña de las 3 cuentas de los locales.
-select set_config('antojo.clave', 'CAMBIAR_ESTA_CLAVE', true);
-
-do $$
+-- Todo el script es un solo bloque: si algo falla, no se borra ni se cambia nada
+do $demo$
+declare
+  -- ← CONTRASEÑA de las 3 cuentas de los locales (mínimo 6 caracteres). Cambiarla aquí antes de ejecutar.
+  clave text := 'CAMBIAR_ESTA_CLAVE';
+  -- Cuenta del dueño de cada local. Hamburgos es el local principal de la demo.
+  cuentas jsonb := '[
+    {"local": "Hamburgos", "dueno": "Jimmy Burgos", "correo": "hamburgos@antojo.test"},
+    {"local": "LA 70",     "dueno": "LA 70",        "correo": "la70@antojo.test"},
+    {"local": "Fripap''s", "dueno": "Fripap''s",    "correo": "fripaps@antojo.test"}
+  ]';
+  cuenta jsonb;
+  id_usuario uuid;
 begin
-  if current_setting('antojo.clave') = 'CAMBIAR_ESTA_CLAVE' or char_length(current_setting('antojo.clave')) < 6 then
-    raise exception 'Escriban una contraseña de al menos 6 caracteres en la línea "set_config(''antojo.clave'', ...)" antes de ejecutar. No se borró nada.';
+  if clave = 'CAMBIAR_ESTA_CLAVE' or char_length(clave) < 6 then
+    raise exception 'Escriban una contraseña de al menos 6 caracteres en la línea "clave text := ..." (al inicio del script). No se borró nada.';
   end if;
-end $$;
 
 -- ---------------------------------------------------------------------
 -- 1. Reinicio: se vacían los datos de la demo anterior
@@ -63,20 +68,8 @@ on conflict (slug) do update set sinonimos = excluded.sinonimos;
 -- ---------------------------------------------------------------------
 -- 3. Cuentas de los locales y los locales
 -- ---------------------------------------------------------------------
-do $$
-declare
-  clave text := current_setting('antojo.clave');
-  -- Cuenta del dueño de cada local. Hamburgos es el local principal de la demo.
-  cuentas jsonb := '[
-    {"local": "Hamburgos", "dueno": "Jimmy Burgos", "correo": "hamburgos@antojo.test"},
-    {"local": "LA 70",     "dueno": "LA 70",        "correo": "la70@antojo.test"},
-    {"local": "Fripap''s", "dueno": "Fripap''s",    "correo": "fripaps@antojo.test"}
-  ]';
-  c jsonb;
-  id_usuario uuid;
-begin
-  for c in select * from jsonb_array_elements(cuentas) loop
-    select id into id_usuario from auth.users where lower(email) = lower(c->>'correo');
+  for cuenta in select * from jsonb_array_elements(cuentas) loop
+    select id into id_usuario from auth.users where lower(email) = lower(cuenta->>'correo');
 
     if id_usuario is null then
       id_usuario := gen_random_uuid();
@@ -87,22 +80,22 @@ begin
         confirmation_token, email_change, email_change_token_new, recovery_token
       ) values (
         '00000000-0000-0000-0000-000000000000', id_usuario, 'authenticated', 'authenticated',
-        lower(c->>'correo'), extensions.crypt(clave, extensions.gen_salt('bf')), now(),
+        lower(cuenta->>'correo'), extensions.crypt(clave, extensions.gen_salt('bf')), now(),
         '{"provider": "email", "providers": ["email"]}',
-        jsonb_build_object('nombre', c->>'dueno', 'perfil', 'restaurante'),
+        jsonb_build_object('nombre', cuenta->>'dueno', 'perfil', 'restaurante'),
         now(), now(), '', '', '', ''
       );
       insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
       values (
         gen_random_uuid(), id_usuario, id_usuario::text,
-        jsonb_build_object('sub', id_usuario::text, 'email', lower(c->>'correo'), 'email_verified', true),
+        jsonb_build_object('sub', id_usuario::text, 'email', lower(cuenta->>'correo'), 'email_verified', true),
         'email', now(), now(), now()
       );
     else
       update auth.users
       set encrypted_password = extensions.crypt(clave, extensions.gen_salt('bf')),
           email_confirmed_at = coalesce(email_confirmed_at, now()),
-          raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('nombre', c->>'dueno', 'perfil', 'restaurante')
+          raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb) || jsonb_build_object('nombre', cuenta->>'dueno', 'perfil', 'restaurante')
       where id = id_usuario;
     end if;
 
@@ -114,9 +107,8 @@ begin
       ('Fripap''s', 'Papas, burgers y panchos', 'Centro', 'Centro de Tarija', -21.53650, -64.72760, '11:30', '23:00', null, null, 'basico_plus')
     ) as l (nombre, tipo, zona, direccion, lat, lng, apertura, cierre, telefono, delivery, plan)
     join public.zonas z on z.nombre = l.zona
-    where l.nombre = c->>'local';
+    where l.nombre = cuenta->>'local';
   end loop;
-end $$;
 
 -- ---------------------------------------------------------------------
 -- 4. Menús (precios de las cartas de cada local)
@@ -256,7 +248,7 @@ from (values ('hamburguesa', 45), ('smash', 20), ('salchipapa', 30), ('papas', 1
 cross join lateral generate_series(1, t.veces) g
 cross join lateral (select id from public.zonas where nombre = 'Centro' limit 1) z;
 
-commit;
+end $demo$;
 
 -- ---------------------------------------------------------------------
 -- Comprobación: 3 locales con su dueño, platos y reseñas
