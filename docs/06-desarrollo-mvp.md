@@ -28,7 +28,7 @@ flowchart LR
 | Cómo llegar | Enlace a Google Maps | Abre la app de mapas del celular | Gratis |
 | Código QR | Librería `qrcode` | Genera el QR de cada local en el navegador | Gratis |
 | Gráficos | Chart.js | Estadísticas del restaurante | Gratis |
-| PWA | Manifiesto + service worker mínimo | Se instala en el celular como una app, sin pasar por la tienda. No funciona sin conexión (decisión del equipo) | Gratis |
+| PWA | Manifiesto + service worker propio (`public/sw.js`) | Se instala en el celular como una app, con barra de navegación inferior. Guarda la app y los últimos platos vistos: abre al instante y funciona sin conexión. Avisa cuando hay una versión nueva | Gratis |
 | Publicación | Vercel | Link público para la demo | Gratis |
 
 **Seguridad aplicada:**
@@ -42,8 +42,8 @@ flowchart LR
 | Carpeta | Contenido |
 |---|---|
 | `mvp/supabase/01_esquema.sql` | Tablas, seguridad, vista del ranking, fotos y tiempo real |
-| `mvp/supabase/02_datos_ejemplo.sql` | 24 locales, 60 platos y unas 600 reseñas de ejemplo en Tarija |
-| `mvp/src/pages/` | Pantallas del comensal: inicio y búsqueda, plato, restaurante, ingresar |
+| `mvp/supabase/02_datos_demo.sql` | Reinicia la demo y carga 3 locales reales de Tarija (Hamburgos, LA 70 y Fripap's) con sus menús, cuentas de dueño y algunas reseñas |
+| `mvp/src/pages/` | Pantallas del comensal: inicio (`inicio/`: portada y resultados), plato, restaurante, ingresar y cuenta |
 | `mvp/src/panel/` | Panel del restaurante: platos, reseñas, estadísticas, QR y datos del local |
 | `mvp/src/components/` | Piezas reutilizables: sello de calificación, tarjeta de plato, estrellas, mapa |
 | `mvp/src/lib/` | Conexión a Supabase, distancias, formatos, fotos, QR y eventos |
@@ -52,7 +52,7 @@ flowchart LR
 
 | Requisito | Dónde | Estado |
 |---|---|---|
-| RF-01 Buscar por plato o antojo | Inicio (búsqueda por nombre, categoría y sinónimos) | ✅ |
+| RF-01 Buscar por plato o antojo | Inicio: portada con categorías y filas por tema; lista de resultados por tandas (búsqueda por nombre, categoría y sinónimos) | ✅ |
 | RF-02 Ranking calificación + precio | Vista `platos_ranking` (RN-04) | ✅ |
 | RF-03 Filtros de precio y distancia | Inicio | ✅ |
 | RF-04 Filtro "Abierto ahora" | Inicio | ✅ (era S) |
@@ -70,7 +70,7 @@ flowchart LR
 | RF-20 Generar QR | Panel → Código QR (imprimir o descargar) | ✅ |
 | RF-21 Estadísticas | Panel → Estadísticas (vistas, cómo llegar, lo más buscado) | ✅ |
 | RF-24 Enlace de delivery | Panel → Datos del local | ✅ (era S) |
-| RNF-03 Pensada para celular e instalable | PWA con ícono, pantalla completa y botón "Instalar" (en iPhone, instrucciones) | ✅ |
+| RNF-03 Pensada para celular e instalable | PWA con ícono, pantalla completa, barra inferior, uso sin conexión y botón "Instalar" (en iPhone, instrucciones paso a paso) | ✅ |
 | RF-25 Carga de locales por el equipo | Datos de ejemplo + rol administrador | ✅ |
 | RF-14 / RF-15 Puntos y canjes | — | ⏳ Siguiente versión |
 
@@ -98,7 +98,7 @@ Cada integrante tiene **1 minuto de pitch y 1 minuto de demo**. Las presentacion
 
 Estructura de venta de cada pitch (60 s): gancho (10 s) → problema con datos (12 s) → solución y beneficios (15 s) → por qué Antojo (10 s) → prueba, oferta y llamado a la acción (13 s). Al presionar → en la última diapositiva se abre la app y aparece un cronómetro flotante con el minuto de demo.
 
-**Demo de Alberto (restaurante):** Mi restaurante → Burger Lab → estadísticas → responder una reseña → editar un plato → código QR.
+**Demo de Alberto (restaurante):** ingresar con la cuenta de Hamburgos → Mi restaurante → Hamburgos → estadísticas → responder una reseña → editar un plato → código QR.
 
 **Demo de Cecilia (comensal):** buscar "hamburguesa" → filtros → abrir el primer plato → reseñas verificadas → "Cómo llegar" → dejar una reseña → instalar la app.
 

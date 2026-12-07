@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import Aviso from '../components/Aviso.jsx'
 import { Esqueleto, ListaEsqueleto } from '../components/Esqueleto.jsx'
+import Icono from '../components/Icono.jsx'
 import { Isotipo } from '../components/Logo.jsx'
 import Sello from '../components/Sello.jsx'
 import TarjetaPlato from '../components/TarjetaPlato.jsx'
@@ -78,8 +79,9 @@ export default function Restaurante() {
 
   return (
     <main className="mx-auto max-w-5xl px-4 pt-4 pb-16 sm:pt-6">
-      <button type="button" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))} className="mb-3 text-sm font-semibold text-gris transition-colors hover:text-vino">
-        ← Volver
+      <button type="button" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))} className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-gris transition-colors hover:text-vino">
+        <Icono nombre="atras" className="size-4" />
+        Volver
       </button>
       {escaneado ? (
         <div className="animar-aparecer mb-5 flex items-center gap-3 rounded-2xl bg-vinedo-suave px-4 py-3 text-vinedo">
@@ -109,7 +111,7 @@ export default function Restaurante() {
                 </span>
               )}
               <span className="text-vino-suave">{horario(restaurante.hora_apertura, restaurante.hora_cierre)}</span>
-              {restaurante.propietario_id ? null : <span className="text-vino-suave">· Perfil sin reclamar</span>}
+              {restaurante.propietario_id ? null : <span className="rounded-full border border-white/25 px-2.5 py-0.5 text-vino-suave">Perfil sin reclamar</span>}
             </p>
           </div>
           {resumen ? (
@@ -135,9 +137,9 @@ export default function Restaurante() {
               <Aviso>Este local todavía no publicó platos.</Aviso>
             </div>
           ) : (
-            <ol className="mt-3 flex flex-col gap-1">
+            <ol className="mt-3 flex flex-col gap-1 md:-mx-2">
               {platos.map((plato, i) => (
-                <TarjetaPlato key={plato.id} plato={plato} posicion={i + 1} indice={i} />
+                <TarjetaPlato key={plato.id} plato={plato} posicion={i + 1} conLocal={false} />
               ))}
             </ol>
           )}

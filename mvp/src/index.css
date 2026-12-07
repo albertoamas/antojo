@@ -23,6 +23,21 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    /* Sin zoom por doble toque: los toques responden al instante, como en una app */
+    touch-action: manipulation;
+  }
+  /* Nada puede empujar la página hacia los costados (iPhone): se recorta el desborde horizontal */
+  html {
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
+  }
+  /* "clip" no crea un contenedor de scroll, así el encabezado sticky sigue funcionando */
+  @supports (overflow-x: clip) {
+    html,
+    body {
+      overflow-x: clip;
+    }
   }
   body {
     @apply bg-fondo text-tinta font-sans antialiased;
@@ -36,39 +51,78 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-vino;
   }
+  /* iPhone hace zoom al tocar un campo con letra menor a 16 px: todos los campos usan 16 px */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+  img {
+    -webkit-user-drag: none;
+  }
+  dialog::backdrop {
+    background: rgb(35 26 32 / 0.45);
+  }
+}
+
+/* Instalada como app: los controles no se seleccionan como texto al mantener presionado */
+@media (display-mode: standalone) {
+  button,
+  nav,
+  .no-seleccionar {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
 }
 
 @layer components {
   .boton {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-vino px-4 py-2.5 font-semibold text-white shadow-[0_2px_0_var(--color-vino-oscuro)] transition-[background-color,transform,box-shadow] duration-150 hover:bg-vino-oscuro active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-vino px-4 py-2.5 font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-vino-oscuro active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .boton-secundario {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-linea bg-white px-4 py-2.5 font-semibold text-tinta transition-[border-color,color,transform] duration-150 hover:border-vino hover:text-vino active:translate-y-0.5 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-linea bg-white px-4 py-2.5 font-semibold text-tinta transition-[border-color,color,transform] duration-150 hover:border-vino hover:text-vino active:scale-[0.97] disabled:opacity-50;
   }
   .campo {
-    @apply w-full rounded-xl border border-linea bg-white px-3.5 py-2.5 text-base text-tinta placeholder:text-gris/70 focus:border-vino focus:outline-none focus:ring-2 focus:ring-vino/15;
+    @apply w-full rounded-xl border border-linea bg-white px-3.5 py-2.5 text-base text-tinta placeholder:text-gris/70 focus:border-vino focus:ring-2 focus:ring-vino/15 focus:outline-none;
   }
   .etiqueta {
     @apply mb-1.5 block text-sm font-semibold text-tinta;
   }
+  /* Píldoras de filtro: sin desplazamientos, solo cambian de color (no se cortan dentro de una fila con scroll) */
   .chip {
-    @apply inline-flex shrink-0 items-center gap-1.5 rounded-full border border-linea bg-white px-3 py-1.5 text-sm font-medium text-tinta transition-[background-color,border-color,color,transform] duration-200 hover:-translate-y-px hover:border-vino active:translate-y-0;
+    @apply inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-linea bg-white px-3.5 text-sm font-semibold whitespace-nowrap text-tinta transition-colors duration-150 hover:border-vino/50 active:bg-vino-suave;
   }
   .chip-activo {
-    @apply border-vino bg-vino text-white hover:border-vino;
+    @apply border-vino bg-vino text-white hover:border-vino active:bg-vino-oscuro;
+  }
+  /* Fila horizontal deslizable (categorías, filtros, carruseles). El relleno vertical deja lugar al foco */
+  .carril {
+    @apply -mx-4 flex snap-x snap-mandatory scroll-px-4 overflow-x-auto overscroll-x-contain px-4 py-1;
+    scrollbar-width: none;
+  }
+  .carril::-webkit-scrollbar {
+    display: none;
+  }
+  .carril > * {
+    @apply snap-start;
   }
 }
 
 /* ---------- Movimiento ----------
    Un solo gesto de marca: el sello se "estampa". Lo demás entra suave y rápido. */
 @keyframes aparecer {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
+@keyframes desvanecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 @keyframes estampar {
-  0% { opacity: 0; transform: scale(1.55) rotate(-16deg); }
-  55% { opacity: 1; transform: scale(0.9) rotate(4deg); }
-  80% { transform: scale(1.04) rotate(-1deg); }
+  0% { opacity: 0; transform: scale(1.4) rotate(-14deg); }
+  55% { opacity: 1; transform: scale(0.92) rotate(3deg); }
+  80% { transform: scale(1.03) rotate(-1deg); }
   100% { transform: none; }
 }
 @keyframes brillo {
@@ -77,7 +131,7 @@
 }
 @keyframes pulso {
   0% { box-shadow: 0 0 0 0 rgb(62 107 72 / 0.45); }
-  70% { box-shadow: 0 0 0 8px rgb(62 107 72 / 0); }
+  70% { box-shadow: 0 0 0 7px rgb(62 107 72 / 0); }
   100% { box-shadow: 0 0 0 0 rgb(62 107 72 / 0); }
 }
 @keyframes resaltar {
@@ -88,17 +142,16 @@
   from { opacity: 0; transform: translate(-50%, 16px); }
   to { opacity: 1; transform: translate(-50%, 0); }
 }
-@keyframes flotar {
-  0%, 100% { transform: translateY(0) rotate(0); }
-  50% { transform: translateY(-6px) rotate(3deg); }
+@keyframes subir-hoja {
+  from { transform: translateY(100%); }
+  to { transform: none; }
 }
 
 @layer utilities {
-  .animar-pagina { animation: aparecer 0.35s ease-out both; }
-  .animar-aparecer { animation: aparecer 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--retraso, 0ms); }
+  .animar-pagina { animation: desvanecer 0.25s ease-out both; }
+  .animar-aparecer { animation: aparecer 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: var(--retraso, 0ms); }
   .animar-estampar { animation: estampar 0.6s cubic-bezier(0.3, 0.8, 0.3, 1.2) both; animation-delay: var(--retraso, 0ms); }
   .animar-resaltar { animation: resaltar 2.4s ease-out both; }
-  .animar-flotar { animation: flotar 5s ease-in-out infinite; }
   .punto-abierto { animation: pulso 2s ease-out infinite; }
   .esqueleto {
     background: linear-gradient(90deg, var(--color-linea) 0%, #f4f0f2 50%, var(--color-linea) 100%);
@@ -109,6 +162,8 @@
     background-image: url('/marca/antojo-patron-sellos.svg');
     background-size: 120px 104px;
   }
+  .pb-seguro { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .pt-seguro { padding-top: env(safe-area-inset-top, 0px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -116,13 +171,9 @@
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-@media (max-width: 767px) {
-  body.con-barra-inferior {
-    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    scroll-behavior: auto !important;
   }
 }
 

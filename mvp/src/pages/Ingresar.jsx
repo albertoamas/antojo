@@ -84,14 +84,12 @@ export default function Ingresar() {
   const crear = modo === 'crear'
 
   return (
-    <main className="mx-auto grid max-w-5xl gap-8 px-4 py-8 md:grid-cols-2 md:py-14">
+    <main className="mx-auto grid max-w-5xl gap-8 px-4 pt-6 pb-10 md:grid-cols-2 md:py-14">
       <section className="relative hidden overflow-hidden rounded-[2rem] bg-vino p-8 text-white md:flex md:flex-col md:justify-between" aria-hidden="true">
         <div className="fondo-patron absolute inset-0 opacity-15" />
         <Logo variante="negativo" className="relative h-8 self-start" />
         <div className="relative grid place-items-center py-6">
-          <div className="animar-flotar">
-            <Isotipo className="size-36 drop-shadow-[0_12px_0_rgba(0,0,0,0.2)]" />
-          </div>
+          <Isotipo className="size-36 animar-estampar drop-shadow-[0_12px_0_rgba(0,0,0,0.2)]" style={{ '--retraso': '150ms' }} />
         </div>
         <ul className="relative flex flex-col gap-3">
           {BENEFICIOS.map((b, i) => (

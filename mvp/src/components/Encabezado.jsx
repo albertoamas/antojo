@@ -1,21 +1,19 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext.jsx'
-import { supabase } from '../lib/supabase'
 import Avatar from './Avatar.jsx'
 import Logo from './Logo.jsx'
 
 const enlace = ({ isActive }) =>
-  `relative rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors after:absolute after:inset-x-2.5 after:-bottom-0.5 after:h-0.5 after:rounded-full after:bg-vino after:transition-transform after:duration-200 ${
-    isActive ? 'text-vino after:scale-x-100' : 'text-gris after:scale-x-0 hover:text-tinta'
-  }`
+  `rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${isActive ? 'bg-vino-suave text-vino' : 'text-gris hover:text-tinta'}`
 
+// En el celular solo muestra la marca (la navegación está en la barra inferior).
+// En la computadora suma los enlaces principales.
 export default function Encabezado() {
   const { usuario, nombre, esRestaurante } = useAuth()
-  const navigate = useNavigate()
   const [conSombra, setConSombra] = useState(false)
 
-  // Sombra suave solo cuando la página ya se desplazó
+  // Línea inferior solo cuando la página ya se desplazó
   useEffect(() => {
     const alDesplazar = () => setConSombra(window.scrollY > 4)
     alDesplazar()
@@ -23,39 +21,38 @@ export default function Encabezado() {
     return () => window.removeEventListener('scroll', alDesplazar)
   }, [])
 
-  async function salir() {
-    await supabase.auth.signOut()
-    navigate('/')
-  }
-
   return (
     <header
-      className={`no-imprimir sticky top-[env(safe-area-inset-top,0px)] z-[1000] border-b bg-fondo/85 backdrop-blur-md transition-[border-color,box-shadow] duration-300 ${
-        conSombra ? 'border-linea shadow-[0_6px_20px_-14px_rgba(35,26,32,0.35)]' : 'border-transparent'
+      className={`no-imprimir pt-seguro sticky top-0 z-[1000] border-b bg-fondo/90 backdrop-blur-md transition-colors duration-300 ${
+        conSombra ? 'border-linea' : 'border-transparent'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-between gap-3 px-4">
-        <Link to="/" aria-label="Antojo, ir al inicio" className="group transition-transform duration-200 hover:-rotate-2">
-          <Logo className="h-7 sm:h-8" />
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-3 px-4 md:h-16">
+        <Link to="/" aria-label="Antojo, ir al inicio" className="-ml-1 rounded-lg p-1">
+          <Logo className="h-7 md:h-8" />
         </Link>
-        <nav className="flex items-center gap-1">
+        <nav className="hidden items-center gap-1 md:flex" aria-label="Secciones">
+          <NavLink to="/" end className={enlace}>
+            Buscar platos
+          </NavLink>
           <NavLink to="/panel" className={enlace}>
-            <span className="hidden sm:inline">{esRestaurante ? 'Mi restaurante' : 'Para restaurantes'}</span>
-            <span className="sm:hidden">{esRestaurante ? 'Mi local' : 'Restaurantes'}</span>
+            {esRestaurante ? 'Mi restaurante' : 'Para restaurantes'}
           </NavLink>
           {usuario ? (
-            <div className="ml-1 flex items-center gap-2">
-              <Avatar nombre={nombre} className="size-8 text-xs" />
-              <button type="button" onClick={salir} className="rounded-lg px-2 py-1.5 text-sm font-semibold text-gris transition-colors hover:text-tinta">
-                Salir
-              </button>
-            </div>
+            <NavLink to="/cuenta" className="ml-2 rounded-full" aria-label="Mi cuenta">
+              <Avatar nombre={nombre} className="size-9 text-sm" />
+            </NavLink>
           ) : (
-            <Link to="/ingresar" className="boton ml-1 px-3.5 py-2 text-sm">
+            <Link to="/ingresar" className="boton ml-2 px-4 py-2 text-sm">
               Ingresar
             </Link>
           )}
         </nav>
+        {usuario ? (
+          <Link to="/cuenta" className="rounded-full md:hidden" aria-label="Mi cuenta">
+            <Avatar nombre={nombre} className="size-8 text-xs" />
+          </Link>
+        ) : null}
       </div>
     </header>
   )

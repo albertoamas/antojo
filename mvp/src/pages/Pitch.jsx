@@ -9,7 +9,7 @@ const PRESENTACIONES = [
     id: 'alberto',
     nombre: 'Alberto',
     publico: 'Para restaurantes',
-    texto: 'Le habla al dueño de un restaurante. La demo empieza en el panel de Burger Lab.',
+    texto: 'Le habla al dueño de un restaurante. La demo empieza en el panel de Hamburgos.',
   },
   {
     id: 'cecilia',

@@ -4,6 +4,7 @@ import Aviso from '../components/Aviso.jsx'
 import { Esqueleto } from '../components/Esqueleto.jsx'
 import FormResena from '../components/FormResena.jsx'
 import FotoPlato from '../components/FotoPlato.jsx'
+import Icono from '../components/Icono.jsx'
 import ListaResenas, { Distribucion } from '../components/ListaResenas.jsx'
 import Sello from '../components/Sello.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
@@ -60,12 +61,6 @@ export default function Plato() {
     })
   }, [cargarPlato, cargarResenas])
 
-  // En el celular, la barra fija de abajo no debe tapar el pie de página
-  useEffect(() => {
-    document.body.classList.add('con-barra-inferior')
-    return () => document.body.classList.remove('con-barra-inferior')
-  }, [])
-
   // Las reseñas nuevas aparecen al instante (útil en la demo con el QR)
   useEffect(() => {
     const canal = supabase
@@ -95,12 +90,14 @@ export default function Plato() {
 
   const codigoQr = leerCodigoQr(plato.restaurante_id)
   const miResena = usuario ? resenas.find((r) => r.usuario_id === usuario.id) : null
+  const volver = () => (window.history.length > 1 ? navigate(-1) : navigate('/'))
   const llegar = () => registrarEvento({ tipo: 'como_llegar', plato_id: plato.id, restaurante_id: plato.restaurante_id })
 
   return (
     <main className="mx-auto max-w-5xl pb-8 md:px-4 md:pt-6 md:pb-16">
-      <button type="button" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))} className="mb-3 hidden text-sm font-semibold text-gris transition-colors hover:text-vino md:inline-block">
-        ← Volver
+      <button type="button" onClick={volver} className="mb-3 hidden items-center gap-1 text-sm font-semibold text-gris transition-colors hover:text-vino md:inline-flex">
+        <Icono nombre="atras" className="size-4" />
+        Volver
       </button>
 
       <div className="relative">
@@ -109,13 +106,11 @@ export default function Plato() {
         </div>
         <button
           type="button"
-          onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/'))}
+          onClick={volver}
           className="absolute top-3 left-3 grid size-10 place-items-center rounded-full bg-white/90 text-tinta shadow-md backdrop-blur transition-transform active:scale-95 md:hidden"
           aria-label="Volver"
         >
-          <svg viewBox="0 0 20 20" className="size-5" aria-hidden="true">
-            <path d="M12.5 4.5L7 10l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <Icono nombre="atras" />
         </button>
         {plato.foto_url?.includes('themealdb.com') ? (
           <span className="absolute top-3 right-3 rounded-full bg-tinta/70 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur md:right-auto md:left-3">Foto referencial</span>
@@ -214,7 +209,7 @@ export default function Plato() {
       </div>
 
       {/* Barra fija en el celular: la acción principal siempre a mano */}
-      <div className="no-imprimir fixed inset-x-0 bottom-0 z-[900] border-t border-linea bg-white/95 px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] backdrop-blur md:hidden">
+      <div className="no-imprimir fixed inset-x-0 bottom-0 z-[900] border-t border-linea bg-white/95 px-4 pt-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] backdrop-blur-md md:hidden">
         <div className="mx-auto flex max-w-2xl items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="font-display text-xl font-extrabold text-vinedo tabular-nums">{bs(plato.precio)}</p>

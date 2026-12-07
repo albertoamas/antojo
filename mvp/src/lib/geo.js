@@ -29,3 +29,25 @@ export function pedirUbicacion() {
     )
   })
 }
+
+// Ubicación elegida durante la visita: se conserva al ir a un plato y volver
+const CLAVE_UBICACION = 'antojo-ubicacion'
+
+export function leerUbicacion() {
+  try {
+    const guardada = JSON.parse(sessionStorage.getItem(CLAVE_UBICACION))
+    return guardada?.lat ? guardada : CENTRO_TARIJA
+  } catch {
+    return CENTRO_TARIJA
+  }
+}
+
+export function guardarUbicacion(ubicacion) {
+  try {
+    sessionStorage.setItem(CLAVE_UBICACION, JSON.stringify(ubicacion))
+  } catch {
+    // Sin almacenamiento: vale solo mientras la página esté abierta
+  }
+}
+
+export const esCentro = (ubicacion) => ubicacion.nombre === CENTRO_TARIJA.nombre

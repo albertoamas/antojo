@@ -46,7 +46,7 @@ export default function CronometroDemo() {
     <div
       role="timer"
       aria-live="off"
-      className={`no-imprimir fixed top-[calc(4.5rem+env(safe-area-inset-top,0px))] right-3 z-[1500] flex items-center gap-2 rounded-full py-1.5 pr-1.5 pl-3.5 text-sm font-bold shadow-lg transition-colors duration-300 ${
+      className={`no-imprimir fixed top-[calc(4rem+env(safe-area-inset-top,0px))] right-3 md:top-[calc(4.5rem+env(safe-area-inset-top,0px))] z-[1500] flex items-center gap-2 rounded-full py-1.5 pr-1.5 pl-3.5 text-sm font-bold shadow-lg transition-colors duration-300 ${
         terminado ? 'bg-vino text-white' : poco ? 'bg-aji text-vino-oscuro' : 'bg-tinta text-white'
       }`}
     >

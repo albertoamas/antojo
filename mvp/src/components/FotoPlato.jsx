@@ -1,6 +1,8 @@
 // Si el plato no tiene foto, se muestra una portada con el patrón de sellos y la categoría
 const fondos = {
   hamburguesas: 'bg-aji-suave text-vino',
+  papas: 'bg-aji-suave text-vino-oscuro',
+  panchos: 'bg-vino-suave text-vino',
   pizza: 'bg-vino-suave text-vino',
   pollo: 'bg-aji-suave text-vino-oscuro',
   tipica: 'bg-vinedo-suave text-vinedo',
