@@ -30,7 +30,7 @@ declare
   cuenta jsonb;
   id_usuario uuid;
 begin
-  if clave = 'CAMBIAR_ESTA_CLAVE' or char_length(clave) < 6 then
+  if clave like 'CAMBIAR%' or char_length(clave) < 6 then
     raise exception 'Escriban una contraseña de al menos 6 caracteres en la línea "clave text := ..." (al inicio del script). No se borró nada.';
   end if;
 
